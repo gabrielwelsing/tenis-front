@@ -29,6 +29,7 @@ type LoadPhase = 'loading-model' | 'ready' | 'error';
 
 interface Props {
   onBack: () => void;
+  onAnaliseTreino?: () => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -48,7 +49,7 @@ function fmtAngle(v: number | null | undefined): string {
 // Component
 // ---------------------------------------------------------------------------
 
-export default function BiomechanicsScreen({ onBack }: Props) {
+export default function BiomechanicsScreen({ onBack, onAnaliseTreino }: Props) {
   const [loadPhase, setLoadPhase] = useState<LoadPhase>('loading-model');
   const [videoUrl, setVideoUrl]   = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -598,6 +599,13 @@ export default function BiomechanicsScreen({ onBack }: Props) {
         </button>
       </div>
 
+      {onAnaliseTreino && (
+        <div style={s.subnav}>
+          <button type="button" style={{ ...s.subBtn, ...s.subBtnAtivo }}>Por quadro</button>
+          <button type="button" style={s.subBtn} onClick={onAnaliseTreino}>Análise do treino</button>
+        </div>
+      )}
+
       <input
         type="file"
         accept="video/*"
@@ -776,6 +784,15 @@ export default function BiomechanicsScreen({ onBack }: Props) {
 // ---------------------------------------------------------------------------
 
 const s: Record<string, React.CSSProperties> = {
+  subnav: {
+    display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, margin: '8px 16px 4px', padding: 4,
+    background: '#f3e8de', borderRadius: 999, flexShrink: 0,
+  },
+  subBtn: {
+    border: 'none', background: 'transparent', color: '#7a5142', borderRadius: 999, padding: '9px 6px',
+    fontSize: 13, fontWeight: 850, cursor: 'pointer', fontFamily: 'inherit',
+  },
+  subBtnAtivo: { background: '#fff', color: '#2d2521', boxShadow: '0 4px 12px rgba(117,76,56,0.10)' },
   page: {
     position: 'fixed',
     inset: 0,

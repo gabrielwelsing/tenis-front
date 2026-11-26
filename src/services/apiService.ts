@@ -816,3 +816,57 @@ export async function responderResultadoPendente(
 ): Promise<void> {
   await confirmarPartida(token, partidaId, confirmar);
 }
+
+// ---------------------------------------------------------------------------
+// Análise do treino (Biomecânica)
+// ---------------------------------------------------------------------------
+
+export interface AnaliseTreinoRecord {
+  id: number;
+  user_id: number;
+  criado_em: string;
+  origem: 'camera' | 'video';
+  mao: 'destro' | 'canhoto';
+  duracao_s: number;
+  golpes_total: number;
+  golpes_validos: number;
+  resumo: any;
+  parecer: string;
+  comentario_professor: string | null;
+  comentado_em: string | null;
+  aluno_nome: string | null;
+  aluno_foto: string | null;
+}
+
+async function analisesFetch<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${BASE_URL}/analises${path}`, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error ?? 'Não foi possível concluir.');
+  return data as T;
+}
+
+export function salvarAnaliseTreino(token: string, dados: {
+  origem: 'camera' | 'video'; mao: 'destro' | 'canhoto'; duracao_s: number;
+  golpes_total: number; golpes_validos: number; resumo: unknown; parecer: string;
+}): Promise<{ id: number; criado_em: string }> {
+  return analisesFetch(token, '', { method: 'POST', body: JSON.stringify(dados) });
+}
+
+export function listarMinhasAnalises(token: string): Promise<AnaliseTreinoRecord[]> {
+  return analisesFetch(token, '/minhas');
+}
+
+export function listarAnalisesAdmin(token: string): Promise<AnaliseTreinoRecord[]> {
+  return analisesFetch(token, '');
+}
+
+export function comentarAnalise(token: string, id: number, comentario: string): Promise<{ comentario_professor: string | null; comentado_em: string | null }> {
+  return analisesFetch(token, `/${id}/comentario`, { method: 'PATCH', body: JSON.stringify({ comentario }) });
+}
+
+export function excluirAnalise(token: string, id: number): Promise<{ ok: true }> {
+  return analisesFetch(token, `/${id}`, { method: 'DELETE' });
+}

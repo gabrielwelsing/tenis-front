@@ -216,6 +216,7 @@ export function drawPoseFrame(
   canvasW: number,
   canvasH: number,
   videoEl?: HTMLVideoElement | null,
+  opts: { badges?: boolean } = {},
 ): void {
   ctx.clearRect(0, 0, canvasW, canvasH);
 
@@ -259,6 +260,7 @@ export function drawPoseFrame(
   });
 
   // Angle badges
+  if (opts.badges === false) return;
   drawBadge(ctx, frame.landmarks, frame.angles.elbowLeft,  LANDMARK_INDICES.LEFT_ELBOW,  rect, BADGE_COLORS.elbow);
   drawBadge(ctx, frame.landmarks, frame.angles.elbowRight, LANDMARK_INDICES.RIGHT_ELBOW, rect, BADGE_COLORS.elbow);
   drawBadge(ctx, frame.landmarks, frame.angles.kneeLeft,   LANDMARK_INDICES.LEFT_KNEE,   rect, BADGE_COLORS.knee);

@@ -9,6 +9,7 @@ import { setCurrentUser } from '@services/localSaveService';
 import CameraScreen       from '@screens/CameraScreen';
 import HistoryScreen      from '@screens/HistoryScreen';
 import BiomechanicsScreen from '@screens/BiomechanicsScreen';
+import AnaliseTreinoScreen from '@screens/AnaliseTreinoScreen';
 import HomeScreen         from '@screens/HomeScreen';
 import ComparisonScreen   from '@screens/ComparisonScreen';
 import InstagramScreen    from '@screens/InstagramScreen';
@@ -23,7 +24,7 @@ const API_URL           = import.meta.env.VITE_API_URL ?? 'https://tenis-back-pr
 const TOKEN_KEY = 'tenis_token';
 
 export type SaveMode = 'drive' | 'local';
-export type Screen   = 'camera' | 'history' | 'biomechanics' | 'home' | 'comparison' | 'instagram' | 'mural' | 'agenda' | 'ranking';
+export type Screen   = 'camera' | 'history' | 'biomechanics' | 'home' | 'comparison' | 'instagram' | 'mural' | 'agenda' | 'ranking' | 'analise-treino';
 export type Role     = 'user' | 'aluno' | 'admin';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -608,7 +609,7 @@ function App() {
   };
 
   const handleNavigate = (target: Screen) => {
-    const alunoOnly: Screen[] = ['camera', 'history', 'biomechanics', 'comparison', 'instagram', 'ranking'];
+    const alunoOnly: Screen[] = ['camera', 'history', 'biomechanics', 'analise-treino', 'comparison', 'instagram', 'ranking'];
     if (user?.role === 'user' && alunoOnly.includes(target)) return;
     setScreen(target);
   };
@@ -699,7 +700,10 @@ function App() {
             return <HistoryScreen saveMode={saveMode} onBack={() => setScreen('home')} />;
 
           case 'biomechanics':
-            return <BiomechanicsScreen onBack={() => setScreen('home')} />;
+            return <BiomechanicsScreen onBack={() => setScreen('home')} onAnaliseTreino={() => setScreen('analise-treino')} />;
+
+          case 'analise-treino':
+            return <AnaliseTreinoScreen onBack={() => setScreen('home')} onPorQuadro={() => setScreen('biomechanics')} token={token ?? ''} role={user.role} />;
 
           case 'comparison':
             return <ComparisonScreen onBack={() => setScreen('home')} />;
