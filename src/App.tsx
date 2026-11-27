@@ -608,9 +608,14 @@ function App() {
     setScreen('home');
   };
 
+  // Análise do treino em teste: só admin até liberar (true = libera a todos os PRO)
+  const ANALISE_TREINO_LIBERADA = false;
+  const podeAnaliseTreino = ANALISE_TREINO_LIBERADA || user?.role === 'admin';
+
   const handleNavigate = (target: Screen) => {
     const alunoOnly: Screen[] = ['camera', 'history', 'biomechanics', 'analise-treino', 'comparison', 'instagram', 'ranking'];
     if (user?.role === 'user' && alunoOnly.includes(target)) return;
+    if (target === 'analise-treino' && !podeAnaliseTreino) return;
     setScreen(target);
   };
 
@@ -700,7 +705,7 @@ function App() {
             return <HistoryScreen saveMode={saveMode} onBack={() => setScreen('home')} />;
 
           case 'biomechanics':
-            return <BiomechanicsScreen onBack={() => setScreen('home')} onAnaliseTreino={() => setScreen('analise-treino')} />;
+            return <BiomechanicsScreen onBack={() => setScreen('home')} onAnaliseTreino={podeAnaliseTreino ? () => setScreen('analise-treino') : undefined} />;
 
           case 'analise-treino':
             return <AnaliseTreinoScreen onBack={() => setScreen('home')} onPorQuadro={() => setScreen('biomechanics')} token={token ?? ''} role={user.role} />;
