@@ -586,6 +586,22 @@ function App() {
   const [checking,      setChecking]      = useState(true);
   const [screen,        setScreen]        = useState<Screen>('home');
   const [showPagamento, setShowPagamento] = useState(false);
+  const [novidadeAberta, setNovidadeAberta] = useState(false);
+
+  // Pop-up de novidade (Análise do treino): uma vez por usuário/aparelho, só p/ PRO
+  useEffect(() => {
+    if (!user || (user.role !== 'aluno' && user.role !== 'admin')) return;
+    try {
+      if (localStorage.getItem(NOVIDADE_KEY + user.id)) return;
+      setNovidadeAberta(true);
+    } catch { /* sem storage: não mostra */ }
+  }, [user?.id, user?.role]);
+
+  const fecharNovidade = (experimentar: boolean) => {
+    try { if (user) localStorage.setItem(NOVIDADE_KEY + user.id, '1'); } catch { /* ignore */ }
+    setNovidadeAberta(false);
+    if (experimentar) setScreen('analise-treino');
+  };
 
   useEffect(() => {
     const saved = localStorage.getItem(TOKEN_KEY);
@@ -616,6 +632,8 @@ function App() {
     const alunoOnly: Screen[] = ['camera', 'history', 'biomechanics', 'analise-treino', 'comparison', 'instagram', 'ranking'];
     if (user?.role === 'user' && alunoOnly.includes(target)) return;
     if (target === 'analise-treino' && !podeAnaliseTreino) return;
+    // Biomecânica abre direto na Análise do treino; "Por quadro" fica como 2ª opção
+    if (target === 'biomechanics' && podeAnaliseTreino) { setScreen('analise-treino'); return; }
     setScreen(target);
   };
 
@@ -675,6 +693,7 @@ function App() {
       {showPagamento && (
         <ModalPagamento user={user} onClose={() => setShowPagamento(false)} onSuccess={handlePagamentoSuccess} />
       )}
+      {novidadeAberta && podeAnaliseTreino && <PopupNovidade onFechar={fecharNovidade} />}
 
       {(() => {
         switch (screen) {
@@ -1628,3 +1647,30 @@ const mp: Record<string, React.CSSProperties> = {
     fontFamily: 'inherit',
   },
 };
+
+const NOVIDADE_KEY = 'tenis_novidade_analise_treino_v1_';
+
+function PopupNovidade({ onFechar }: { onFechar: (experimentar: boolean) => void }) {
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Novidade: Análise do treino" onClick={() => onFechar(false)}
+      style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(20,14,10,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div onClick={e => e.stopPropagation()}
+        style={{ background: '#fff', borderRadius: 22, maxWidth: 380, width: '100%', padding: '24px 22px 20px', boxShadow: '0 20px 50px rgba(0,0,0,0.25)', textAlign: 'center' }}>
+        <div style={{ display: 'inline-block', background: '#d7f34a', color: '#2d2521', fontWeight: 800, fontSize: 12, letterSpacing: 1, borderRadius: 999, padding: '4px 12px', marginBottom: 12 }}>NOVIDADE</div>
+        <div style={{ fontSize: 40, lineHeight: 1, marginBottom: 8 }}>🎾</div>
+        <h2 style={{ margin: '0 0 8px', fontSize: 21, color: '#2d2521' }}>Análise do treino</h2>
+        <p style={{ margin: '0 0 18px', fontSize: 15, lineHeight: 1.45, color: '#5b4c44' }}>
+          Deixe o celular filmando seu treino: o app conta seus golpes (forehand, backhand e saque), mostra o que já está bom e o que falta corrigir — e o Prof. Carlão comenta.
+        </p>
+        <button type="button" onClick={() => onFechar(true)}
+          style={{ width: '100%', border: 'none', borderRadius: 14, padding: '14px 16px', fontSize: 16, fontWeight: 800, background: '#2d2521', color: '#fff', cursor: 'pointer', marginBottom: 8 }}>
+          Experimentar agora
+        </button>
+        <button type="button" onClick={() => onFechar(false)}
+          style={{ width: '100%', border: 'none', borderRadius: 14, padding: '10px 16px', fontSize: 14, fontWeight: 600, background: 'transparent', color: '#8a7a70', cursor: 'pointer' }}>
+          Agora não
+        </button>
+      </div>
+    </div>
+  );
+}

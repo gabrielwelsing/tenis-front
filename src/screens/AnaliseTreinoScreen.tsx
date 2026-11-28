@@ -375,8 +375,8 @@ export default function AnaliseTreinoScreen({ onBack, onPorQuadro, token, role }
       </div>
 
       <div style={s.subnav}>
-        <button type="button" style={s.subBtn} onClick={() => { if (!rodando) onPorQuadro(); }}>Por quadro</button>
         <button type="button" style={{ ...s.subBtn, ...s.subBtnAtivo }}>Análise do treino</button>
+        <button type="button" style={s.subBtn} onClick={() => { if (!rodando) onPorQuadro(); }}>Por quadro</button>
       </div>
 
       <div style={s.corpo}>

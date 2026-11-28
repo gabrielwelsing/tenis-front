@@ -601,8 +601,8 @@ export default function BiomechanicsScreen({ onBack, onAnaliseTreino }: Props) {
 
       {onAnaliseTreino && (
         <div style={s.subnav}>
-          <button type="button" style={{ ...s.subBtn, ...s.subBtnAtivo }}>Por quadro</button>
           <button type="button" style={s.subBtn} onClick={onAnaliseTreino}>Análise do treino</button>
+          <button type="button" style={{ ...s.subBtn, ...s.subBtnAtivo }}>Por quadro</button>
         </div>
       )}
 
