@@ -37,6 +37,7 @@ interface Props {
   onPorQuadro: () => void;
   token: string;
   role: string;
+  abaInicial?: 'gravar' | 'video' | 'historico';
 }
 
 type Aba = 'gravar' | 'video' | 'historico';
@@ -68,9 +69,9 @@ function gravarLocal(chave: string, valor: string) {
   try { localStorage.setItem(chave, valor); } catch { /* sem armazenamento */ }
 }
 
-export default function AnaliseTreinoScreen({ onBack, onPorQuadro, token, role }: Props) {
+export default function AnaliseTreinoScreen({ onBack, onPorQuadro, token, role, abaInicial }: Props) {
   const isAdmin = role === 'admin';
-  const [aba, setAba] = useState<Aba>('gravar');
+  const [aba, setAba] = useState<Aba>(abaInicial ?? 'gravar');
   const [modelo, setModelo] = useState<'carregando' | 'pronto' | 'erro'>('carregando');
 
   const [mao, setMao] = useState<Mao>(() => lerLocal('mao', 'destro', ['destro', 'canhoto'] as const));

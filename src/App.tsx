@@ -587,21 +587,27 @@ function App() {
   const [screen,        setScreen]        = useState<Screen>('home');
   const [showPagamento, setShowPagamento] = useState(false);
   const [novidadeAberta, setNovidadeAberta] = useState(false);
+  const [abaAnaliseInicial, setAbaAnaliseInicial] = useState<'gravar' | 'video'>('gravar');
 
-  // Pop-up de novidade (Análise do treino): uma vez por usuário/aparelho, só p/ PRO
+  // Pop-up de novidade (Análise do treino): aparece a cada abertura do app até
+  // NOVIDADE_ATE (1 semana), só p/ PRO; some para quem tocou em "Experimentar agora".
   useEffect(() => {
     if (!user || (user.role !== 'aluno' && user.role !== 'admin')) return;
-    try {
-      if (localStorage.getItem(NOVIDADE_KEY + user.id)) return;
-      setNovidadeAberta(true);
-    } catch { /* sem storage: não mostra */ }
+    if (Date.now() > NOVIDADE_ATE) return;
+    try { if (localStorage.getItem(NOVIDADE_KEY + user.id)) return; } catch { /* sem storage: mostra */ }
+    setNovidadeAberta(true);
   }, [user?.id, user?.role]);
 
   const fecharNovidade = (experimentar: boolean) => {
-    try { if (user) localStorage.setItem(NOVIDADE_KEY + user.id, '1'); } catch { /* ignore */ }
     setNovidadeAberta(false);
-    if (experimentar) setScreen('analise-treino');
+    if (experimentar) {
+      try { if (user) localStorage.setItem(NOVIDADE_KEY + user.id, '1'); } catch { /* ignore */ }
+      setAbaAnaliseInicial('video');
+      setScreen('analise-treino');
+    }
   };
+
+  const irParaAnaliseTreino = () => { setAbaAnaliseInicial('gravar'); setScreen('analise-treino'); };
 
   useEffect(() => {
     const saved = localStorage.getItem(TOKEN_KEY);
@@ -633,7 +639,7 @@ function App() {
     if (user?.role === 'user' && alunoOnly.includes(target)) return;
     if (target === 'analise-treino' && !podeAnaliseTreino) return;
     // Biomecânica abre direto na Análise do treino; "Por quadro" fica como 2ª opção
-    if (target === 'biomechanics' && podeAnaliseTreino) { setScreen('analise-treino'); return; }
+    if (target === 'biomechanics' && podeAnaliseTreino) { irParaAnaliseTreino(); return; }
     setScreen(target);
   };
 
@@ -724,10 +730,10 @@ function App() {
             return <HistoryScreen saveMode={saveMode} onBack={() => setScreen('home')} />;
 
           case 'biomechanics':
-            return <BiomechanicsScreen onBack={() => setScreen('home')} onAnaliseTreino={podeAnaliseTreino ? () => setScreen('analise-treino') : undefined} />;
+            return <BiomechanicsScreen onBack={() => setScreen('home')} onAnaliseTreino={podeAnaliseTreino ? irParaAnaliseTreino : undefined} />;
 
           case 'analise-treino':
-            return <AnaliseTreinoScreen onBack={() => setScreen('home')} onPorQuadro={() => setScreen('biomechanics')} token={token ?? ''} role={user.role} />;
+            return <AnaliseTreinoScreen key={abaAnaliseInicial} abaInicial={abaAnaliseInicial} onBack={() => setScreen('home')} onPorQuadro={() => setScreen('biomechanics')} token={token ?? ''} role={user.role} />;
 
           case 'comparison':
             return <ComparisonScreen onBack={() => setScreen('home')} />;
@@ -1648,20 +1654,26 @@ const mp: Record<string, React.CSSProperties> = {
   },
 };
 
-const NOVIDADE_KEY = 'tenis_novidade_analise_treino_v1_';
+const NOVIDADE_KEY = 'tenis_novidade_analise_treino_v2_';
+const NOVIDADE_ATE = new Date('2026-12-05T23:59:59-03:00').getTime();
 
 function PopupNovidade({ onFechar }: { onFechar: (experimentar: boolean) => void }) {
   return (
     <div role="dialog" aria-modal="true" aria-label="Novidade: Análise do treino" onClick={() => onFechar(false)}
       style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(20,14,10,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div onClick={e => e.stopPropagation()}
-        style={{ background: '#fff', borderRadius: 22, maxWidth: 380, width: '100%', padding: '24px 22px 20px', boxShadow: '0 20px 50px rgba(0,0,0,0.25)', textAlign: 'center' }}>
-        <div style={{ display: 'inline-block', background: '#d7f34a', color: '#2d2521', fontWeight: 800, fontSize: 12, letterSpacing: 1, borderRadius: 999, padding: '4px 12px', marginBottom: 12 }}>NOVIDADE</div>
+        style={{ background: '#fff', borderRadius: 22, maxWidth: 380, width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px 22px 20px', boxShadow: '0 20px 50px rgba(0,0,0,0.25)', textAlign: 'center' }}>
         <div style={{ fontSize: 40, lineHeight: 1, marginBottom: 8 }}>🎾</div>
-        <h2 style={{ margin: '0 0 8px', fontSize: 21, color: '#2d2521' }}>Análise do treino</h2>
-        <p style={{ margin: '0 0 18px', fontSize: 15, lineHeight: 1.45, color: '#5b4c44' }}>
-          Deixe o celular filmando seu treino: o app conta seus golpes (forehand, backhand e saque), mostra o que já está bom e o que falta corrigir — e o Prof. Carlão comenta.
-        </p>
+        <h2 style={{ margin: '0 0 12px', fontSize: 21, color: '#2d2521' }}>Novidade no app!</h2>
+        <div style={{ textAlign: 'left', fontSize: 15, lineHeight: 1.45, color: '#5b4c44', marginBottom: 18 }}>
+          <p style={{ margin: '0 0 10px' }}>
+            Agora tem a <b>Análise do treino</b>: você deixa o celular filmando o treino, ou envia um vídeo pronto e o app conta seus golpes (forehand, backhand e saque) e mostra o que já está bom e o que falta corrigir, comparando com o padrão técnico. Eu comento cada análise que vocês salvarem.
+          </p>
+          <p style={{ margin: '0 0 10px' }}>
+            Para usar: <b>Biomecânica → "Análise do treino"</b>. Apoie o celular parado atrás da linha de base ou na diagonal, pegando o corpo inteiro. Se não aparecer, feche e abra o app de novo. Bons treinos! 💪
+          </p>
+          <p style={{ margin: 0, textAlign: 'right', fontWeight: 700, color: '#2d2521' }}>— Prof. Carlão</p>
+        </div>
         <button type="button" onClick={() => onFechar(true)}
           style={{ width: '100%', border: 'none', borderRadius: 14, padding: '14px 16px', fontSize: 16, fontWeight: 800, background: '#2d2521', color: '#fff', cursor: 'pointer', marginBottom: 8 }}>
           Experimentar agora
