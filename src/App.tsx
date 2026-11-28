@@ -609,7 +609,7 @@ function App() {
   };
 
   // Análise do treino em teste: só admin até liberar (true = libera a todos os PRO)
-  const ANALISE_TREINO_LIBERADA = false;
+  const ANALISE_TREINO_LIBERADA = true;
   const podeAnaliseTreino = ANALISE_TREINO_LIBERADA || user?.role === 'admin';
 
   const handleNavigate = (target: Screen) => {
